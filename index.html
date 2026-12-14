@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>T — Clicker Game | Timmy Christensen</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B1A18'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='20' font-weight='800' text-anchor='middle' fill='%23F6F4EE'%3ET%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="A tactile mobile-friendly T-shaped grid clicker game with upgrades for Timmy Christensen's personal homepage." />
+  <style>
+    :root {
+      --bg: #F6F4EE;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #ECE8DF;
+      --ink: #1B1A18;
+      --ink-muted: #6A665E;
+      --ink-faint: #9A958B;
+      --border: #DFDAD0;
+      --border-strong: #C9C2B4;
+      --accent: #D95D39;
+      --accent-dark: #B94827;
+      --accent-soft: #FCECE7;
+      --coin: #C98617;
+      --coin-bg: #FDF4E1;
+      --coin-border: #F2D79B;
+      --success: #257A5B;
+      --success-bg: #E5F5EE;
+      --shadow-sm: 0 1px 2px rgba(27, 26, 24, 0.06);
+      --shadow-md: 0 8px 24px rgba(27, 26, 24, 0.08), 0 2px 6px rgba(27, 26, 24, 0.04);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #171614;
+      --bg-elevated: #21201D;
+      --bg-subtle: #2A2824;
+      --ink: #F2EFE9;
+      --ink-muted: #A39E93;
+      --ink-faint: #747067;
+      --border: #33302B;
+      --border-strong: #49453E;
+      --accent: #E87452;
+      --accent-dark: #D25B39;
+      --accent-soft: #36221C;
+      --coin: #F0B443;
+      --coin-bg: #2E2617;
+      --coin-border: #52401E;
+      --success: #46B98D;
+      --success-bg: #1A2E26;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 12px 28px;
+      background-image: radial-gradient(circle at 50% 0%, rgba(217, 93, 57, 0.045), transparent 55%);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    /* Stats Strip */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .stat-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .stat-pill.coin-pill {
+      background: var(--coin-bg);
+      border-color: var(--coin-border);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stat-pill.coin-pill .stat-value {
+      color: var(--coin);
+    }
+
+    .stat-value.bump {
+      transform: scale(1.16);
+    }
+
+    .coin-icon {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      padding: 8px 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 780px) {
+      body {
+        padding: 22px 24px 36px;
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+        gap: 18px;
+      }
+    }
+
+    /* Game Stage */
+    .stage-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    canvas#game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 0 2px;
+      min-height: 20px;
+    }
+
+    .tile-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .mode-badge.hidden {
+      display: none;
+    }
+
+    /* Victory Overlay */
+    .victory-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 244, 238, 0.9);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    html.dark .victory-overlay {
+      background: rgba(23, 22, 20, 0.9);
+    }
+
+    .victory-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .victory-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .victory-subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      max-width: 260px;
+    }
+
+    .victory-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .v-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+    }
+
+    .v-stat-num {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .v-stat-lbl {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .victory-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-primary, .btn-secondary {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary:active, .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    /* Upgrades Section */
+    .upgrades-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .upgrade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .upgrade-card {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .upgrade-card:not(:disabled):hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .upgrade-card:not(:disabled):active {
+      transform: scale(0.985);
+    }
+
+    .upgrade-card.affordable {
+      background: var(--bg-elevated);
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(217, 93, 57, 0.12);
+    }
+
+    .upgrade-card.purchased-flash {
+      animation: buyFlash 0.28s ease;
+    }
+
+    @keyframes buyFlash {
+      0% { transform: scale(0.97); }
+      50% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    .upgrade-card:disabled {
+      cursor: not-allowed;
+      opacity: 0.68;
+    }
+
+    .upgrade-card.maxed {
+      opacity: 0.85;
+      background: var(--bg-subtle);
+      border-color: var(--border);
+    }
+
+    .upgrade-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .upgrade-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .upgrade-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .upgrade-lvl {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .upgrade-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .upgrade-stat {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .upgrade-cost {
+      flex-shrink: 0;
+      min-width: 66px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .upgrade-card.affordable .upgrade-cost {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .upgrade-card.maxed .upgrade-cost {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: transparent;
+    }
+
+    /* Color Depth Legend */
+    .depth-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">T</div>
+        <div class="brand-text">
+          <h1>T-Clicker</h1>
+          <div class="brand-sub" id="subtitle-text">Clear every square in the T</div>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle sound" title="Toggle sound">
+          <svg id="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="theme-btn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg id="theme-moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="theme-sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        <button id="reset-btn" class="icon-btn" type="button" aria-label="Restart game" title="Restart game">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="stats-bar" aria-label="Game stats">
+      <div class="stat-pill coin-pill">
+        <span class="stat-label">Coins</span>
+        <span class="stat-value" id="coins-display">
+          <svg class="coin-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <polygon points="8,1 15,8 8,15 1,8"></polygon>
+          </svg>
+          <span id="coins-num">0</span>
+        </span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Left</span>
+        <span class="stat-value" id="remaining-display">97/97</span>
+      </div>
+      <div class="timer-pill" id="timer-display" aria-label="Elapsed time">0:00</div>
+    </section>
+
+    <div class="progress-track" role="progressbar" aria-label="Grid completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="workspace">
+      <section class="stage-card" aria-label="T-grid game board">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="game-canvas" aria-label="Interactive T-shaped clicker grid"></canvas>
+
+          <div class="victory-overlay" id="victory-overlay" aria-live="polite">
+            <h2 class="victory-title">T Cleared!</h2>
+            <p class="victory-subtitle" id="victory-subtitle">Every single square has been dismantled.</p>
+            <div class="victory-stats">
+              <div class="v-stat">
+                <div class="v-stat-num" id="v-time">0:00</div>
+                <div class="v-stat-lbl">Time</div>
+              </div>
+              <div class="v-stat">
+                <div class="v-stat-num" id="v-clicks">0</div>
+                <div class="v-stat-lbl">Hits</div>
+              </div>
+              <div class="v-stat">
+                <div class="v-stat-num" id="v-best">--</div>
+                <div class="v-stat-lbl">Best</div>
+              </div>
+            </div>
+            <div class="victory-actions">
+              <button id="play-again-btn" class="btn-primary" type="button">Play Again</button>
+              <button id="hard-mode-btn" class="btn-secondary" type="button">Hard Mode (2&times;)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <span id="stage-hint">Tap squares — middle tiles take more clicks</span>
+          <span class="mode-badge hidden" id="hover-badge">Hover Active</span>
+          <span class="tile-readout" id="tile-readout"></span>
+        </div>
+      </section>
+
+      <aside class="upgrades-panel" aria-label="Upgrades shop">
+        <div class="panel-header">
+          <h2 class="panel-title">Upgrades</h2>
+          <span class="panel-meta" id="power-summary">1 click &middot; 1&times;1 &middot; +1/sq</span>
+        </div>
+
+        <div class="upgrade-list" id="upgrade-list"></div>
+
+        <div class="depth-legend" aria-label="Tile toughness color scale">
+          <span>1 click</span>
+          <div class="swatches" aria-hidden="true">
+            <span class="swatch" style="background:hsl(14, 88%, 74%)"></span>
+            <span class="swatch" style="background:hsl(20, 84%, 58%)"></span>
+            <span class="swatch" style="background:hsl(42, 88%, 52%)"></span>
+            <span class="swatch" style="background:hsl(152, 54%, 45%)"></span>
+            <span class="swatch" style="background:hsl(192, 66%, 41%)"></span>
+            <span class="swatch" style="background:hsl(220, 62%, 44%)"></span>
+            <span class="swatch" style="background:hsl(236, 44%, 26%)"></span>
+          </div>
+          <span>Center core</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. Grid Definition: 13x13 Bold Architectural "T" (97 squares)
+      // ============================================================
+      const GRID_SIZE = 13;
+
+      function isInT(r, c) {
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return false;
+        const inTopBar = r <= 3;
+        const inStem = r >= 4 && c >= 4 && c <= 8;
+        return inTopBar || inStem;
+      }
+
+      // Compute 4-directional BFS distance from outside the T shape
+      function computeEdgeDistances() {
+        const dist = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+        const queue = [];
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!isInT(r, c)) continue;
+            const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            let touchesOutside = false;
+            for (const [dr, dc] of dirs) {
+              if (!isInT(r + dr, c + dc)) {
+                touchesOutside = true;
+                break;
+              }
+            }
+            if (touchesOutside) {
+              dist[r][c] = 1;
+              queue.push([r, c]);
+            }
+          }
+        }
+
+        let head = 0;
+        while (head < queue.length) {
+          const [r, c] = queue[head++];
+          const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (isInT(nr, nc) && dist[nr][nc] === 0) {
+              dist[nr][nc] = dist[r][c] + 1;
+              queue.push([nr, nc]);
+            }
+          }
+        }
+        return dist;
+      }
+
+      const EDGE_DIST = computeEdgeDistances();
+
+      // Calculate clicks needed: deeper interior + proximity to T center = much tougher
+      function computeTileMaxHp(r, c, difficultyMult) {
+        const depth = EDGE_DIST[r][c]; // 1 (outer), 2 (inner), 3 (core spine)
+        // Center of the T sits near row 3.8, col 6.0 (heart of crossbar-stem junction)
+        const dr = (r - 3.8) / 5.2;
+        const dc = (c - 6.0) / 5.5;
+        const radialDist = Math.sqrt(dr * dr + dc * dc);
+        const centerFactor = Math.max(0, 1 - radialDist * 0.72);
+
+        let baseHp;
+        if (depth === 1) {
+          // Outer shell: 1 at far tips, 2-3 along edges nearer the middle
+          baseHp = 1 + Math.round(centerFactor * 2.2);
+        } else if (depth === 2) {
+          // Mid layer: 5 at ends up to 18 near the T junction
+          baseHp = 5 + Math.round(Math.pow(centerFactor, 1.35) * 14);
+        } else {
+          // Deep core spine (depth 3): 24 down stem up to 74 right in the heart
+          baseHp = 24 + Math.round(Math.pow(centerFactor, 1.2) * 50);
+        }
+
+        return Math.max(1, Math.round(baseHp * difficultyMult));
+      }
+
+      // ============================================================
+      // 2. Color Spectrum (Every click visibly shifts tile color)
+      // ============================================================
+      // Ordered from 1 click (light warm coral) up to 150+ clicks (deep midnight indigo)
+      const COLOR_STOPS = [
+        { hp: 1,   h: 14,  s: 88, l: 74 }, // Soft blush coral (1 click left!)
+        { hp: 2,   h: 12,  s: 84, l: 61 }, // Vivid coral
+        { hp: 4,   h: 26,  s: 86, l: 55 }, // Warm tangerine
+        { hp: 8,   h: 42,  s: 88, l: 51 }, // Marigold gold
+        { hp: 15,  h: 152, s: 54, l: 44 }, // Emerald sage
+        { hp: 28,  h: 192, s: 66, l: 41 }, // Ocean teal
+        { hp: 50,  h: 218, s: 64, l: 44 }, // Cobalt blue
+        { hp: 85,  h: 234, s: 48, l: 30 }, // Deep indigo
+        { hp: 160, h: 244, s: 38, l: 21 }  // Obsidian core (Hard mode peak)
+      ];
+
+      function hpToHsl(hp) {
+        if (hp <= COLOR_STOPS[0].hp) {
+          return { h: COLOR_STOPS[0].h, s: COLOR_STOPS[0].s, l: COLOR_STOPS[0].l };
+        }
+        const last = COLOR_STOPS[COLOR_STOPS.length - 1];
+        if (hp >= last.hp) {
+          return { h: last.h, s: last.s, l: last.l };
+        }
+
+        for (let i = 0; i < COLOR_STOPS.length - 1; i++) {
+          const a = COLOR_STOPS[i];
+          const b = COLOR_STOPS[i + 1];
+          if (hp >= a.hp && hp <= b.hp) {
+            const t = (Math.log(hp) - Math.log(a.hp)) / (Math.log(b.hp) - Math.log(a.hp));
+            return {
+              h: a.h + (b.h - a.h) * t,
+              s: a.s + (b.s - a.s) * t,
+              l: a.l + (b.l - a.l) * t
+            };
+          }
+        }
+        return { h: 14, s: 88, l: 74 };
+      }
+
+      function hslString(h, s, l) {
+        return `hsl(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
+      }
+
+      // ============================================================
+      // 3. Upgrades Definition (All 5 user-requested upgrades)
+      // ============================================================
+      const CLICK_PATTERNS = [
+        { label: "1×1",    offsets: [[0, 0]] },
+        { label: "Plus +", offsets: [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]] },
+        { label: "3×3",    offsets: (() => { const a = []; for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) a.push([r, c]); return a; })() },
+        { label: "Big +",  offsets: (() => { const a = []; for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) if (Math.abs(r) + Math.abs(c) <= 2) a.push([r, c]); return a; })() },
+        { label: "5×5",    offsets: (() => { const a = []; for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) a.push([r, c]); return a; })() }
+      ];
+
+      const UPGRADE_DEFS = [
+        {
+          id: "hoverAuto",
+          name: "Hover Auto-Click",
+          desc: "Auto-click squares under your cursor or held finger",
+          costs: [8],
+          values: [false, true],
+          formatVal: (v) => (v ? "Active" : "Off")
+        },
+        {
+          id: "autoSpeed",
+          name: "Autoclick Speed",
+          desc: "Faster hover & touch-drag clicking rate",
+          requires: "hoverAuto",
+          costs: [10, 22, 46, 90, 165],
+          values: [2.5, 5, 8, 13, 20, 30], // clicks per second
+          formatVal: (v) => `${v}/s`
+        },
+        {
+          id: "clickSize",
+          name: "Click Size",
+          desc: "Hit nearby squares in a wider area per click",
+          costs: [14, 36, 80, 160],
+          values: [0, 1, 2, 3, 4], // index into CLICK_PATTERNS
+          formatVal: (v) => CLICK_PATTERNS[v].label
+        },
+        {
+          id: "coinValue",
+          name: "Currency per Square",
+          desc: "Earn more coins every time a square is removed",
+          costs: [4, 12, 28, 60, 120],
+          values: [1, 2, 4, 7, 12, 20],
+          formatVal: (v) => `+${v} ◆`
+        },
+        {
+          id: "clickPower",
+          name: "Clicks per Click",
+          desc: "Each click hits squares multiple times at once",
+          costs: [6, 18, 42, 90, 180],
+          values: [1, 2, 4, 7, 12, 20],
+          formatVal: (v) => `${v}×`
+        }
+      ];
+
+      // ============================================================
+      // 4. Web Audio Synthesizer (Crisp tactile clicks & chimes)
+      // ============================================================
+      const AudioFX = (() => {
+        let ctx = null;
+        let enabled = true;
+        let lastTapTime = 0;
+
+        function ensureCtx() {
+          if (!enabled) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            try { ctx = new AudioCtx(); } catch { return null; }
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function playTone(freq, duration, type, gainVal, slideToFreq) {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideToFreq) {
+            osc.frequency.exponentialRampToValueAtTime(slideToFreq, now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        }
+
+        return {
+          isEnabled: () => enabled,
+          toggle: () => {
+            enabled = !enabled;
+            return enabled;
+          },
+          tap(hpRatio) {
+            const now = performance.now();
+            if (now - lastTapTime < 28) return; // avoid clipping at 30/s auto-click
+            lastTapTime = now;
+            // Pitch rises gently as tile gets closer to popping
+            const baseFreq = 260 + (1 - hpRatio) * 320 + (Math.random() - 0.5) * 24;
+            playTone(baseFreq, 0.055, "triangle", 0.08, baseFreq * 1.12);
+          },
+          pop() {
+            const baseFreq = 560 + Math.random() * 140;
+            playTone(baseFreq, 0.11, "sine", 0.11, baseFreq * 1.45);
+          },
+          upgrade() {
+            playTone(440, 0.09, "triangle", 0.1, 554);
+            setTimeout(() => playTone(659, 0.14, "triangle", 0.1, 880), 65);
+          },
+          victory() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((n, i) => {
+              setTimeout(() => playTone(n, 0.28, "triangle", 0.11), i * 95);
+            });
+          }
+        };
+      })();
+
+      // ============================================================
+      // 5. Game State
+      // ============================================================
+      const state = {
+        difficultyMult: 1,
+        tiles: [],
+        tileMap: null,
+        totalTiles: 0,
+        remainingTiles: 0,
+        coins: 0,
+        totalHits: 0,
+        upgrades: {
+          hoverAuto: 0,
+          autoSpeed: 0,
+          clickSize: 0,
+          coinValue: 0,
+          clickPower: 0
+        },
+        startedAt: null,
+        finishedAt: null,
+        gameOver: false,
+        hoverCell: null, // { r, c }
+        isTouchDown: false,
+        pointerType: "mouse",
+        autoClickAccumulator: 0,
+        particles: [],
+        popups: [],
+        lastTime: performance.now(),
+        bestTimeMs: null
+      };
+
+      // Safe localStorage read for personal best
+      try {
+        const savedBest = localStorage.getItem("tclicker_best_ms");
+        if (savedBest) state.bestTimeMs = parseInt(savedBest, 10);
+      } catch {}
+
+      function getUpgradeVal(id) {
+        const def = UPGRADE_DEFS.find((u) => u.id === id);
+        return def.values[state.upgrades[id]];
+      }
+
+      function getUpgradeCost(id) {
+        const def = UPGRADE_DEFS.find((u) => u.id === id);
+        const lvl = state.upgrades[id];
+        if (lvl >= def.costs.length) return null;
+        return def.costs[lvl];
+      }
+
+      function isUpgradeUnlocked(def) {
+        if (!def.requires) return true;
+        return state.upgrades[def.requires] > 0;
+      }
+
+      // ============================================================
+      // 6. DOM References
+      // ============================================================
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+      const canvasWrap = document.getElementById("canvas-wrap");
+
+      const coinsNumEl = document.getElementById("coins-num");
+      const coinsDisplayEl = document.getElementById("coins-display");
+      const remainingDisplayEl = document.getElementById("remaining-display");
+      const timerDisplayEl = document.getElementById("timer-display");
+      const progressFillEl = document.getElementById("progress-fill");
+      const progressTrackEl = document.getElementById("progress-track");
+      const upgradeListEl = document.getElementById("upgrade-list");
+      const powerSummaryEl = document.getElementById("power-summary");
+      const stageHintEl = document.getElementById("stage-hint");
+      const hoverBadgeEl = document.getElementById("hover-badge");
+      const tileReadoutEl = document.getElementById("tile-readout");
+      const subtitleTextEl = document.getElementById("subtitle-text");
+
+      const victoryOverlayEl = document.getElementById("victory-overlay");
+      const victorySubtitleEl = document.getElementById("victory-subtitle");
+      const vTimeEl = document.getElementById("v-time");
+      const vClicksEl = document.getElementById("v-clicks");
+      const vBestEl = document.getElementById("v-best");
+
+      const soundBtn = document.getElementById("sound-btn");
+      const soundOnIcon = document.getElementById("sound-on-icon");
+      const soundOffIcon = document.getElementById("sound-off-icon");
+      const themeBtn = document.getElementById("theme-btn");
+      const themeMoonIcon = document.getElementById("theme-moon-icon");
+      const themeSunIcon = document.getElementById("theme-sun-icon");
+      const resetBtn = document.getElementById("reset-btn");
+      const playAgainBtn = document.getElementById("play-again-btn");
+      const hardModeBtn = document.getElementById("hard-mode-btn");
+
+      // ============================================================
+      // 7. Board Initialization & Reset
+      // ============================================================
+      function initGame(difficultyMult = 1) {
+        state.difficultyMult = difficultyMult;
+        state.tiles = [];
+        state.tileMap = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+        state.coins = 0;
+        state.totalHits = 0;
+        state.upgrades = {
+          hoverAuto: 0,
+          autoSpeed: 0,
+          clickSize: 0,
+          coinValue: 0,
+          clickPower: 0
+        };
+        state.startedAt = null;
+        state.finishedAt = null;
+        state.gameOver = false;
+        state.hoverCell = null;
+        state.isTouchDown = false;
+        state.autoClickAccumulator = 0;
+        state.particles = [];
+        state.popups = [];
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!isInT(r, c)) continue;
+            const maxHp = computeTileMaxHp(r, c, difficultyMult);
+            const tile = {
+              r,
+              c,
+              hp: maxHp,
+              maxHp,
+              depth: EDGE_DIST[r][c],
+              alive: true,
+              hitFlash: 0,   // 0..1 brightness flash on click
+              scale: 1,      // spring bounce animation
+              scaleVel: 0,
+              clickCount: 0, // tracks hits for subtle per-click color micro-shift
+              colorShift: 0  // animated hue nudge on click
+            };
+            state.tiles.push(tile);
+            state.tileMap[r][c] = tile;
+          }
+        }
+
+        state.totalTiles = state.tiles.length;
+        state.remainingTiles = state.tiles.length;
+
+        subtitleTextEl.textContent = difficultyMult > 1
+          ? "Hard Mode (2× clicks)"
+          : "Clear every square in the T";
+
+        victoryOverlayEl.classList.remove("visible");
+        hoverBadgeEl.classList.add("hidden");
+        stageHintEl.textContent = "Tap squares — middle tiles take more clicks";
+        tileReadoutEl.textContent = "";
+
+        renderUpgrades();
+        updateHud();
+      }
+
+      // ============================================================
+      // 8. Core Click / Damage Mechanics
+      // ============================================================
+      function getAffectedTiles(centerR, centerC) {
+        const patternIdx = getUpgradeVal("clickSize");
+        const offsets = CLICK_PATTERNS[patternIdx].offsets;
+        const affected = [];
+        for (const [dr, dc] of offsets) {
+          const r = centerR + dr;
+          const c = centerC + dc;
+          if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+            const tile = state.tileMap[r][c];
+            if (tile && tile.alive) {
+              affected.push(tile);
+            }
+          }
+        }
+        return affected;
+      }
+
+      function applyClickAt(centerR, centerC, isAuto = false) {
+        if (state.gameOver) return false;
+        const targets = getAffectedTiles(centerR, centerC);
+        if (targets.length === 0) return false;
+
+        if (!state.startedAt) {
+          state.startedAt = performance.now();
+        }
+
+        const power = getUpgradeVal("clickPower");
+        const coinReward = getUpgradeVal("coinValue");
+        state.totalHits += 1;
+
+        let anyCleared = false;
+        let lowestRatio = 1;
+        let earnedCoins = 0;
+
+        for (const tile of targets) {
+          tile.hp = Math.max(0, tile.hp - power);
+          tile.clickCount += 1;
+          tile.hitFlash = 1;
+          tile.scale = 0.84;
+          tile.scaleVel = 0;
+          // Distinct subtle warm tint nudge on every hit so high-HP tiles visibly react each click
+          tile.colorShift = ((tile.clickCount % 2) === 0 ? 1 : -1) * 4.5;
+
+          const ratio = tile.hp / tile.maxHp;
+          if (ratio < lowestRatio) lowestRatio = ratio;
+
+          if (tile.hp <= 0) {
+            tile.alive = false;
+            state.remainingTiles -= 1;
+            earnedCoins += coinReward;
+            anyCleared = true;
+            spawnTileBreakParticles(tile);
+            spawnPopup(tile.r, tile.c, `+${coinReward} ◆`, true);
+          }
+        }
+
+        if (earnedCoins > 0) {
+          state.coins += earnedCoins;
+          bumpCoinsDisplay();
+          AudioFX.pop();
+        } else {
+          AudioFX.tap(lowestRatio);
+        }
+
+        updateTileReadout(centerR, centerC);
+        updateHud();
+        updateUpgradeButtonsState();
+
+        if (state.remainingTiles <= 0) {
+          triggerVictory();
+        }
+
+        return true;
+      }
+
+      function triggerVictory() {
+        state.gameOver = true;
+        state.finishedAt = performance.now();
+        const elapsedMs = state.startedAt ? (state.finishedAt - state.startedAt) : 0;
+
+        if (state.difficultyMult === 1 && (!state.bestTimeMs || elapsedMs < state.bestTimeMs)) {
+          state.bestTimeMs = elapsedMs;
+          try { localStorage.setItem("tclicker_best_ms", String(Math.round(elapsedMs))); } catch {}
+        }
+
+        vTimeEl.textContent = formatTime(elapsedMs);
+        vClicksEl.textContent = String(state.totalHits);
+        vBestEl.textContent = state.bestTimeMs ? formatTime(state.bestTimeMs) : formatTime(elapsedMs);
+        victorySubtitleEl.textContent = state.difficultyMult > 1
+          ? "Hard Mode conquered! Every reinforced tile shattered."
+          : "Every single square in the T has been cleared.";
+
+        spawnConfettiBurst();
+        AudioFX.victory();
+        setTimeout(() => {
+          victoryOverlayEl.classList.add("visible");
+        }, 320);
+      }
+
+      // ============================================================
+      // 9. Particles & Floating Popups
+      // ============================================================
+      let boardMetrics = { pad: 10, cell: 24, gap: 3, width: 300, height: 300 };
+
+      function cellToCenter(r, c) {
+        const { pad, cell, gap } = boardMetrics;
+        return {
+          x: pad + c * (cell + gap) + cell / 2,
+          y: pad + r * (cell + gap) + cell / 2
+        };
+      }
+
+      function spawnTileBreakParticles(tile) {
+        const { x, y } = cellToCenter(tile.r, tile.c);
+        const hsl = hpToHsl(1);
+        const count = 7;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+          const speed = 55 + Math.random() * 110;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 35,
+            size: 3 + Math.random() * 3.5,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 10,
+            life: 1,
+            decay: 2.2 + Math.random() * 1.1,
+            color: hslString(hsl.h + (Math.random() - 0.5) * 18, hsl.s, hsl.l - 6)
+          });
+        }
+      }
+
+      function spawnConfettiBurst() {
+        const cx = boardMetrics.width / 2;
+        const cy = boardMetrics.height * 0.44;
+        const palette = ["#E86A4A", "#E59D2E", "#2F9E77", "#2E6FD8", "#F9A88C", "#24869E"];
+        for (let i = 0; i < 64; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 70 + Math.random() * 210;
+          state.particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 90,
+            size: 4 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 12,
+            life: 1,
+            decay: 0.75 + Math.random() * 0.5,
+            color: palette[i % palette.length]
+          });
+        }
+      }
+
+      function spawnPopup(r, c, text, isCoin = false) {
+        const { x, y } = cellToCenter(r, c);
+        // Cap simultaneous popups so huge 5x5 clears stay buttery smooth
+        if (state.popups.length > 26) state.popups.shift();
+        state.popups.push({
+          x: x + (Math.random() - 0.5) * 6,
+          y: y - 4,
+          text,
+          isCoin,
+          life: 1
+        });
+      }
+
+      // ============================================================
+      // 10. UI Rendering (HUD + Upgrades Shop)
+      // ============================================================
+      function formatTime(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+      }
+
+      let bumpTimeout = null;
+      function bumpCoinsDisplay() {
+        coinsDisplayEl.classList.remove("bump");
+        void coinsDisplayEl.offsetWidth;
+        coinsDisplayEl.classList.add("bump");
+        clearTimeout(bumpTimeout);
+        bumpTimeout = setTimeout(() => coinsDisplayEl.classList.remove("bump"), 160);
+      }
+
+      function updateHud() {
+        coinsNumEl.textContent = String(state.coins);
+        remainingDisplayEl.textContent = `${state.remainingTiles}/${state.totalTiles}`;
+
+        const cleared = state.totalTiles - state.remainingTiles;
+        const pct = state.totalTiles > 0 ? Math.round((cleared / state.totalTiles) * 100) : 0;
+        progressFillEl.style.width = `${pct}%`;
+        progressTrackEl.setAttribute("aria-valuenow", String(pct));
+
+        const power = getUpgradeVal("clickPower");
+        const sizeLabel = CLICK_PATTERNS[getUpgradeVal("clickSize")].label;
+        const coinVal = getUpgradeVal("coinValue");
+        const hoverOn = getUpgradeVal("hoverAuto");
+        const speed = getUpgradeVal("autoSpeed");
+
+        powerSummaryEl.textContent = hoverOn
+          ? `${power}× · ${sizeLabel} · +${coinVal}/sq · ${speed}/s`
+          : `${power}× · ${sizeLabel} · +${coinVal}/sq`;
+      }
+
+      function updateTileReadout(r, c) {
+        if (r == null || c == null || state.gameOver) {
+          tileReadoutEl.textContent = "";
+          return;
+        }
+        const tile = state.tileMap[r] && state.tileMap[r][c];
+        if (tile && tile.alive) {
+          tileReadoutEl.textContent = `${tile.hp} ${tile.hp === 1 ? "click" : "clicks"} left`;
+        } else {
+          tileReadoutEl.textContent = "";
+        }
+      }
+
+      function renderUpgrades() {
+        upgradeListEl.innerHTML = "";
+        for (const def of UPGRADE_DEFS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "upgrade-card";
+          btn.id = `upgrade-${def.id}`;
+          btn.dataset.id = def.id;
+          btn.addEventListener("click", () => buyUpgrade(def.id, btn));
+          upgradeListEl.appendChild(btn);
+        }
+        updateUpgradeButtonsState();
+      }
+
+      function updateUpgradeButtonsState() {
+        for (const def of UPGRADE_DEFS) {
+          const btn = document.getElementById(`upgrade-${def.id}`);
+          if (!btn) continue;
+
+          const lvl = state.upgrades[def.id];
+          const maxLvl = def.costs.length;
+          const cost = getUpgradeCost(def.id);
+          const unlocked = isUpgradeUnlocked(def);
+          const isMaxed = cost === null;
+          const canAfford = unlocked && !isMaxed && state.coins >= cost;
+
+          const curText = def.formatVal(def.values[lvl]);
+          const nextText = !isMaxed ? def.formatVal(def.values[lvl + 1]) : null;
+
+          btn.disabled = !canAfford;
+          btn.classList.toggle("affordable", canAfford);
+          btn.classList.toggle("maxed", isMaxed);
+
+          const lvlBadge = def.id === "hoverAuto"
+            ? (lvl > 0 ? "Unlocked" : "Locked")
+            : `Lv ${lvl}/${maxLvl}`;
+
+          let statLine;
+          if (!unlocked) {
+            statLine = "Requires Hover Auto-Click";
+          } else if (isMaxed) {
+            statLine = `${curText} (Maxed)`;
+          } else {
+            statLine = `${curText} → ${nextText}`;
+          }
+
+          const costHtml = isMaxed
+            ? "MAX"
+            : (!unlocked ? "LOCKED" : `◆ ${cost}`);
+
+          btn.innerHTML = `
+            <div class="upgrade-info">
+              <div class="upgrade-top">
+                <span class="upgrade-name">${def.name}</span>
+                <span class="upgrade-lvl">${lvlBadge}</span>
+              </div>
+              <div class="upgrade-desc">${def.desc}</div>
+              <div class="upgrade-stat">${statLine}</div>
+            </div>
+            <span class="upgrade-cost">${costHtml}</span>
+          `;
+        }
+      }
+
+      function buyUpgrade(id, btnEl) {
+        const def = UPGRADE_DEFS.find((u) => u.id === id);
+        if (!def || !isUpgradeUnlocked(def)) return;
+        const cost = getUpgradeCost(id);
+        if (cost === null || state.coins < cost) return;
+
+        state.coins -= cost;
+        state.upgrades[id] += 1;
+
+        AudioFX.upgrade();
+
+        if (id === "hoverAuto") {
+          hoverBadgeEl.classList.remove("hidden");
+          stageHintEl.textContent = "Hover or drag finger over squares!";
+        }
+
+        updateHud();
+        updateUpgradeButtonsState();
+
+        if (btnEl) {
+          btnEl.classList.remove("purchased-flash");
+          void btnEl.offsetWidth;
+          btnEl.classList.add("purchased-flash");
+        }
+      }
+
+      // ============================================================
+      // 11. Pointer & Touch Interaction
+      // ============================================================
+      function pointerEventToCell(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const { pad, cell, gap } = boardMetrics;
+        const step = cell + gap;
+        const c = Math.floor((x - pad) / step);
+        const r = Math.floor((y - pad) / step);
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return null;
+        return { r, c };
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        state.pointerType = e.pointerType || "mouse";
+        const cell = pointerEventToCell(e);
+        if (e.pointerType === "touch") {
+          state.isTouchDown = true;
+          try { canvas.setPointerCapture(e.pointerId); } catch {}
+        }
+        state.hoverCell = cell;
+        if (cell) {
+          applyClickAt(cell.r, cell.c, false);
+          state.autoClickAccumulator = 0; // avoid double-trigger on same frame
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        state.pointerType = e.pointerType || "mouse";
+        if (e.pointerType === "touch" && !state.isTouchDown) return;
+        const cell = pointerEventToCell(e);
+        state.hoverCell = cell;
+        if (cell) {
+          updateTileReadout(cell.r, cell.c);
+        } else {
+          tileReadoutEl.textContent = "";
+        }
+      });
+
+      function endPointer(e) {
+        if (e.pointerType === "touch") {
+          state.isTouchDown = false;
+          state.hoverCell = null;
+          tileReadoutEl.textContent = "";
+        }
+      }
+
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", endPointer);
+      canvas.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "touch") {
+          state.hoverCell = null;
+          tileReadoutEl.textContent = "";
+        }
+      });
+
+      // ============================================================
+      // 12. Canvas Sizing & High-DPI Rendering Loop
+      // ============================================================
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const size = Math.max(200, Math.floor(rect.width));
+        canvas.width = Math.round(size * dpr);
+        canvas.height = Math.round(size * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pad = Math.max(8, Math.round(size * 0.035));
+        const gap = size < 320 ? 2.5 : 3.5;
+        const usable = size - pad * 2 - gap * (GRID_SIZE - 1);
+        const cell = usable / GRID_SIZE;
+
+        boardMetrics = { pad, cell, gap, width: size, height: size };
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(resizeCanvas).observe(canvasWrap);
+      }
+      window.addEventListener("resize", resizeCanvas);
+
+      function roundRectPath(c, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
+      function drawFrame(now) {
+        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        state.lastTime = now;
+
+        // 1. Update elapsed timer
+        if (state.startedAt && !state.gameOver) {
+          timerDisplayEl.textContent = formatTime(now - state.startedAt);
+        } else if (!state.startedAt) {
+          timerDisplayEl.textContent = "0:00";
+        }
+
+        // 2. Hover / Touch-drag auto-clicker tick
+        const hoverUnlocked = getUpgradeVal("hoverAuto");
+        const canAutoClick = hoverUnlocked && !state.gameOver && state.hoverCell &&
+          (state.pointerType !== "touch" || state.isTouchDown);
+
+        if (canAutoClick) {
+          const speed = getUpgradeVal("autoSpeed");
+          const interval = 1 / speed;
+          state.autoClickAccumulator += dt;
+          if (state.autoClickAccumulator >= interval) {
+            // Fire at most 2 ticks per frame even if tab paused
+            const fires = Math.min(2, Math.floor(state.autoClickAccumulator / interval));
+            state.autoClickAccumulator -= fires * interval;
+            for (let i = 0; i < fires; i++) {
+              if (!applyClickAt(state.hoverCell.r, state.hoverCell.c, true)) break;
+            }
+          }
+        } else {
+          state.autoClickAccumulator = 0;
+        }
+
+        // 3. Clear Canvas
+        const { pad, cell, gap, width, height } = boardMetrics;
+        const isDark = document.documentElement.classList.contains("dark");
+        ctx.clearRect(0, 0, width, height);
+
+        // Compute AoE preview lookup set
+        const previewSet = new Set();
+        if (state.hoverCell && !state.gameOver) {
+          const patternIdx = getUpgradeVal("clickSize");
+          for (const [dr, dc] of CLICK_PATTERNS[patternIdx].offsets) {
+            const nr = state.hoverCell.r + dr;
+            const nc = state.hoverCell.c + dc;
+            if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+              previewSet.add(nr * GRID_SIZE + nc);
+            }
+          }
+        }
+
+        // 4. Draw subtle empty T-silhouette recessed sockets so cleared progress reads clearly
+        const socketColor = isDark ? "rgba(255, 255, 255, 0.045)" : "rgba(27, 26, 24, 0.055)";
+        const tileRadius = Math.max(3, cell * 0.22);
+
+        for (const tile of state.tiles) {
+          const x = pad + tile.c * (cell + gap);
+          const y = pad + tile.r * (cell + gap);
+
+          // Recessed socket underneath every T cell
+          roundRectPath(ctx, x + 0.5, y + 0.5, cell - 1, cell - 1, tileRadius);
+          ctx.fillStyle = socketColor;
+          ctx.fill();
+
+          if (!tile.alive) continue;
+
+          // Spring animation back to scale 1
+          const force = (1 - tile.scale) * 260;
+          tile.scaleVel = (tile.scaleVel + force * dt) * Math.pow(0.06, dt);
+          tile.scale += tile.scaleVel * dt;
+          if (Math.abs(1 - tile.scale) < 0.002 && Math.abs(tile.scaleVel) < 0.02) {
+            tile.scale = 1;
+            tile.scaleVel = 0;
+          }
+
+          if (tile.hitFlash > 0) {
+            tile.hitFlash = Math.max(0, tile.hitFlash - dt * 6.5);
+          }
+
+          // Compute tile color from remaining HP + subtle per-click reaction
+          const base = hpToHsl(tile.hp);
+          const h = base.h + tile.colorShift * 0.45;
+          const s = Math.min(95, base.s + tile.hitFlash * 8);
+          const l = Math.min(92, base.l + tile.hitFlash * 22);
+
+          const cx = x + cell / 2;
+          const cy = y + cell / 2;
+          const drawSize = cell * tile.scale;
+          const dx = cx - drawSize / 2;
+          const dy = cy - drawSize / 2;
+
+          // Tactile ceramic bottom bevel
+          const bevel = Math.max(1.5, drawSize * 0.09);
+          roundRectPath(ctx, dx, dy + bevel * 0.55, drawSize, drawSize, tileRadius);
+          ctx.fillStyle = hslString(h, s, Math.max(10, l - 16));
+          ctx.fill();
+
+          // Main tile face
+          roundRectPath(ctx, dx, dy - bevel * 0.35, drawSize, drawSize - bevel * 0.2, tileRadius);
+          ctx.fillStyle = hslString(h, s, l);
+          ctx.fill();
+
+          // Subtle top highlight edge
+          roundRectPath(ctx, dx + 1, dy - bevel * 0.35 + 1, drawSize - 2, Math.max(2, drawSize * 0.28), tileRadius * 0.7);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+          ctx.fill();
+
+          // Visual toughness cue on deep/multi-hit tiles: subtle inner architectural pip/ring
+          if (tile.hp >= 16) {
+            const innerMargin = drawSize * 0.26;
+            roundRectPath(
+              ctx,
+              dx + innerMargin,
+              dy - bevel * 0.35 + innerMargin,
+              drawSize - innerMargin * 2,
+              drawSize - bevel * 0.2 - innerMargin * 2,
+              Math.max(2, tileRadius * 0.45)
+            );
+            ctx.strokeStyle = tile.hp >= 40
+              ? "rgba(255, 255, 255, 0.34)"
+              : "rgba(255, 255, 255, 0.22)";
+            ctx.lineWidth = Math.max(1, drawSize * 0.055);
+            ctx.stroke();
+          }
+
+          // Hover / AoE targeting highlight
+          if (previewSet.has(tile.r * GRID_SIZE + tile.c)) {
+            roundRectPath(ctx, dx, dy - bevel * 0.35, drawSize, drawSize - bevel * 0.2, tileRadius);
+            ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.85)" : "rgba(27, 26, 24, 0.72)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+
+        // 5. Update & Draw Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life -= p.decay * dt;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          p.vy += 320 * dt; // soft gravity
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        }
+
+        // 6. Update & Draw Floating Popups
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.life -= dt * 1.45;
+          if (pop.life <= 0) {
+            state.popups.splice(i, 1);
+            continue;
+          }
+          pop.y -= 28 * dt;
+
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+          ctx.font = "700 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = isDark ? "#F0B443" : "#A76C08";
+          ctx.strokeStyle = isDark ? "rgba(23,22,20,0.85)" : "rgba(255,255,255,0.92)";
+          ctx.lineWidth = 3;
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(drawFrame);
+      }
+
+      // ============================================================
+      // 13. Controls Wiring (Sound, Theme, Reset, Replay)
+      // ============================================================
+      soundBtn.addEventListener("click", () => {
+        const on = AudioFX.toggle();
+        soundOnIcon.style.display = on ? "block" : "none";
+        soundOffIcon.style.display = on ? "none" : "block";
+      });
+
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle("dark", dark);
+        themeMoonIcon.style.display = dark ? "none" : "block";
+        themeSunIcon.style.display = dark ? "block" : "none";
+      }
+
+      // Respect system preference initially
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        applyTheme(true);
+      }
+
+      themeBtn.addEventListener("click", () => {
+        applyTheme(!document.documentElement.classList.contains("dark"));
+      });
+
+      resetBtn.addEventListener("click", () => initGame(state.difficultyMult));
+      playAgainBtn.addEventListener("click", () => initGame(1));
+      hardModeBtn.addEventListener("click", () => initGame(2));
+
+      // Boot
+      resizeCanvas();
+      initGame(1);
+      requestAnimationFrame(drawFrame);
+    })();
+  </script>
+</body>
+</html>
